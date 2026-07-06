@@ -23,8 +23,22 @@ const INITIAL_CRITICAL_IMAGES = [
   '/assets/other_images/pfpedit.jpg',
   '/assets/other_images/resume.png',
 ]
+const PHONE_USER_AGENT_PATTERN =
+  /Android.+Mobile|iPhone|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
+function isLikelyPhoneDevice() {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false
+
+  if (navigator.userAgentData?.mobile === true) return true
+  if (PHONE_USER_AGENT_PATTERN.test(navigator.userAgent)) return true
+
+  return (
+    window.matchMedia('(pointer: coarse)').matches &&
+    Math.min(window.screen.width, window.screen.height) <= 600
+  )
+}
 
 function preloadImage(src) {
   return new Promise((resolve) => {
@@ -235,8 +249,11 @@ export default function App() {
   const [rubiksPrepared, setRubiksPrepared] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
   const [criticalImagesReady, setCriticalImagesReady] = useState(false)
+  const [phoneDevice] = useState(isLikelyPhoneDevice)
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false)
   const [introReady, setIntroReady] = useState(false)
   const sceneDimmed = interactionMode !== INTERACTION_MODES.HOME
+  const showMobileWarning = phoneDevice && initialLoadComplete && !introReady
   const prepareRubiksWorkspace = useCallback(() => {
     setRubiksPrepared(true)
   }, [])
@@ -261,12 +278,15 @@ export default function App() {
 
     const elapsed = performance.now() - INITIAL_LOAD_STARTED_AT
     const timeout = window.setTimeout(
-      () => setIntroReady(true),
+      () => {
+        setInitialLoadComplete(true)
+        if (!phoneDevice) setIntroReady(true)
+      },
       Math.max(0, INITIAL_LOAD_MINIMUM_MS - elapsed),
     )
 
     return () => window.clearTimeout(timeout)
-  }, [criticalImagesReady, sceneReady])
+  }, [criticalImagesReady, phoneDevice, sceneReady])
 
   useEffect(() => {
     if (rubiksPrepared) return undefined
@@ -343,14 +363,23 @@ export default function App() {
               </span>
               <span className="desk-intro-subtitle">ENVIRONMENT</span>
             </div>
-            <div
-              className="desk-loading-indicator"
-              role="status"
-              aria-label="Loading interactive portfolio"
-              aria-hidden={introReady}
-            >
-              <span />
-            </div>
+            {showMobileWarning ? (
+              <div className="desk-mobile-warning" role="alert" aria-live="assertive">
+                <p>Mobile Devices Not Supported, No Promises</p>
+                <button type="button" onClick={() => setIntroReady(true)}>
+                  Okay
+                </button>
+              </div>
+            ) : (
+              <div
+                className="desk-loading-indicator"
+                role="status"
+                aria-label="Loading interactive portfolio"
+                aria-hidden={introReady}
+              >
+                <span />
+              </div>
+            )}
             <div className="desk-credit">
               <p>© 2026 Cole Jacoby Lutz</p>
               <p>Original Design</p>

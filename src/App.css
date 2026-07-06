@@ -184,6 +184,55 @@
   transform: translate(-50%, -50%) scale(0.82);
 }
 
+.desk-mobile-warning {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  display: flex;
+  width: min(82vw, 360px);
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  color: #e7504f;
+  font: inherit;
+  pointer-events: auto;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.desk-mobile-warning p {
+  margin: 0;
+  font-size: clamp(13px, 3.8vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.55;
+}
+
+.desk-mobile-warning button {
+  min-width: 104px;
+  border: 1px solid rgb(231 80 79 / 0.72);
+  border-radius: 7px;
+  padding: 10px 22px;
+  color: #a52625;
+  background: #d7b45d;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.24);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.desk-mobile-warning button:hover {
+  background: #e3c36f;
+}
+
+.desk-mobile-warning button:focus-visible {
+  outline: 2px solid #f0ddc2;
+  outline-offset: 3px;
+}
+
 @keyframes desk-loading-spin {
   to {
     transform: rotate(360deg);
@@ -194,7 +243,8 @@
   .scene-canvas,
   .desk-intro,
   .desk-credit,
-  .desk-loading-indicator {
+  .desk-loading-indicator,
+  .desk-mobile-warning {
     transition-duration: 1ms;
     transition-delay: 0ms;
   }
